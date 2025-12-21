@@ -12,7 +12,7 @@ import { Camera } from './components/Icons';
 
 const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewState>(ViewState.DASHBOARD);
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(false); // Default to light to show the Nike theme
   const [isLoading, setIsLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -25,10 +25,9 @@ const App: React.FC = () => {
   }, [isDark]);
 
   useEffect(() => {
-    // Simulate initial loading sequence
     const timer = setTimeout(() => {
       setIsLoading(false);
-    }, 2800); // 2.8 seconds animation
+    }, 2000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -52,13 +51,13 @@ const App: React.FC = () => {
       case ViewState.PROJECTS:
         return (
             <div className="space-y-8">
-                 <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+                 <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 pb-6 border-b border-brand-border dark:border-slate-800">
                     <div>
-                        <h2 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Projects</h2>
-                        <p className="text-slate-500 dark:text-slate-400 mt-1">Manage client work and deliverables.</p>
+                        <h2 className="text-4xl nike-title text-black dark:text-white">Projects</h2>
+                        <p className="text-brand-secondary mt-2 font-medium">Manage client work and deliverables.</p>
                     </div>
-                    <button className="w-full sm:w-auto bg-gradient-to-r from-orange-500 to-orange-600 text-white px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest hover:from-orange-400 hover:to-orange-500 transition-all shadow-lg shadow-orange-500/20 hover:scale-105 active:scale-95">
-                        + Create New
+                    <button className="w-full sm:w-auto bg-black dark:bg-white text-white dark:text-black px-8 py-3 rounded-full text-xs font-black uppercase tracking-widest hover:bg-gray-800 dark:hover:bg-gray-200 transition-all active:scale-95">
+                        + New Project
                     </button>
                  </div>
                 <ProjectTable />
@@ -67,45 +66,45 @@ const App: React.FC = () => {
       case ViewState.DASHBOARD:
       default:
         return (
-          <div className="space-y-8">
+          <div className="space-y-12">
             {/* Hero Section */}
-            <div className="mb-8">
-              <h1 className="text-3xl md:text-4xl font-light text-slate-900 dark:text-white tracking-tight">
-                Welcome back, <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-500">Admin</span>
+            <div className="mb-12">
+              <span className="text-xs font-black tracking-widest uppercase text-brand-secondary">Management Console</span>
+              <h1 className="text-5xl md:text-7xl nike-title text-black dark:text-white mt-2">
+                CRAFTED FOR<br />
+                <span className="text-brand-secondary opacity-50 italic">EFFICIENCY</span>
               </h1>
-              <p className="text-slate-500 dark:text-slate-400 mt-2 text-base md:text-lg">
-                Here's what's happening at Smith Studio today.
+              <p className="text-brand-secondary dark:text-slate-400 mt-6 text-lg max-w-xl font-medium leading-relaxed">
+                Syncing creative vision with technical precision. Your Smith Studio dashboard is optimized for focus.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {metrics.map((metric, index) => (
                 <StatsCard key={index} metric={metric} index={index} />
               ))}
             </div>
             
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
               <div className="xl:col-span-2">
                 <ChartSection isDark={isDark} />
               </div>
               <div className="xl:col-span-1 flex flex-col gap-6">
-                 <div className="bg-white dark:bg-slate-900/40 backdrop-blur-sm border border-slate-200 dark:border-slate-800 p-6 flex-1 rounded-xl shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-widest mb-6 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
-                        Recent Activity
+                 <div className="bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 p-8 flex-1 rounded-3xl">
+                    <h3 className="text-xs font-black text-black dark:text-white uppercase tracking-[0.2em] mb-8 flex items-center gap-3">
+                        <div className="w-2 h-2 rounded-full bg-black dark:bg-white"></div>
+                        Live Stream
                     </h3>
-                    <ul className="space-y-6 relative">
-                        <div className="absolute left-[15px] top-2 bottom-2 w-[1px] bg-slate-200 dark:bg-slate-800" />
+                    <ul className="space-y-8 relative">
+                        <div className="absolute left-[7px] top-2 bottom-2 w-px bg-brand-border dark:bg-slate-800" />
                         {[1,2,3,4].map((i) => (
-                            <li key={i} className="flex gap-4 items-start relative z-10 group">
-                                <div className="w-8 h-8 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-[10px] font-bold text-indigo-500 rounded-full group-hover:border-indigo-500/50 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-950/30 transition-all duration-300">
-                                    0{i}
-                                </div>
-                                <div className="pt-1">
-                                    <p className="text-sm text-slate-600 dark:text-slate-400 font-light leading-snug">
-                                        <span className="text-slate-900 dark:text-white font-medium group-hover:text-indigo-400 transition-colors">Concept Upload</span> by Sarah for <span className="text-slate-900 dark:text-white">Neon Brand</span>.
+                            <li key={i} className="flex gap-5 items-start relative z-10 group">
+                                <div className="w-4 h-4 mt-1.5 bg-white dark:bg-black border border-brand-border dark:border-slate-800 rounded-full flex-shrink-0 group-hover:bg-black dark:group-hover:bg-white transition-all duration-300"></div>
+                                <div>
+                                    <p className="text-sm text-black dark:text-slate-300 font-bold leading-tight group-hover:translate-x-1 transition-transform">
+                                        Asset Uploaded: <span className="font-normal opacity-60">Luxury Real Estate Campaign</span>
                                     </p>
-                                    <p className="text-[10px] text-slate-400 dark:text-slate-600 mt-1 uppercase tracking-wider">2h ago</p>
+                                    <p className="text-[10px] text-brand-secondary mt-1 uppercase font-black tracking-widest">2m ago</p>
                                 </div>
                             </li>
                         ))}
@@ -114,7 +113,9 @@ const App: React.FC = () => {
               </div>
             </div>
 
-            <ProjectTable />
+            <div className="pt-4">
+              <ProjectTable />
+            </div>
           </div>
         );
     }
@@ -122,61 +123,20 @@ const App: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="fixed inset-0 bg-[#020617] z-50 flex items-center justify-center px-4">
-        <style>{`
-          @keyframes draw {
-            0% { stroke-dashoffset: 100; opacity: 0; }
-            10% { opacity: 1; }
-            100% { stroke-dashoffset: 0; opacity: 1; }
-          }
-          @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-          }
-        `}</style>
-        <div className="flex flex-col items-center gap-6">
-          <div className="relative">
-             <Camera className="w-16 h-16 md:w-20 md:h-20 text-orange-500" />
-             {/* Overlay for SVG animation effect */}
-             <svg className="absolute top-0 left-0 w-16 h-16 md:w-20 md:h-20 text-orange-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path 
-                  d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" 
-                  style={{ strokeDasharray: 100, animation: 'draw 2s ease-out forwards', opacity: 0 }}
-                />
-                <circle 
-                  cx="12" cy="13" r="3" 
-                  style={{ strokeDasharray: 100, animation: 'draw 2s ease-out 0.5s forwards', opacity: 0 }}
-                />
-             </svg>
-          </div>
-          
-          <div className="text-center" style={{ animation: 'fadeInUp 1s ease-out 1s forwards', opacity: 0 }}>
-            <h1 className="text-2xl md:text-3xl font-bold text-white tracking-widest uppercase mb-1">Smith Studio</h1>
-            <div className="flex items-center justify-center gap-2">
-              <div className="h-[1px] w-6 md:w-8 bg-slate-700"></div>
-              <p className="text-[10px] md:text-xs text-orange-500 tracking-[0.3em] uppercase">Loading OS 2.0</p>
-              <div className="h-[1px] w-6 md:w-8 bg-slate-700"></div>
-            </div>
-          </div>
+      <div className="fixed inset-0 bg-white dark:bg-black z-50 flex items-center justify-center">
+        <div className="flex flex-col items-center">
+          <Camera className="w-12 h-12 text-black dark:text-white animate-pulse" />
+          <h1 className="mt-8 text-2xl nike-title tracking-[0.5em]">SMITH</h1>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#020617] text-slate-900 dark:text-slate-200 font-sans selection:bg-orange-500 selection:text-white transition-colors duration-500 overflow-x-hidden">
-        {/* Ambient Background Mesh - Enhanced Color Palette */}
-        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-            <div className="absolute -top-[20%] -right-[10%] w-[50%] h-[50%] bg-violet-600/5 blur-[120px] rounded-full mix-blend-screen" />
-            <div className="absolute top-[20%] -left-[10%] w-[40%] h-[40%] bg-orange-500/5 blur-[120px] rounded-full mix-blend-screen" />
-            <div className="absolute bottom-0 right-[20%] w-[30%] h-[30%] bg-cyan-500/5 blur-[100px] rounded-full mix-blend-screen" />
-            <div className="absolute bottom-[-10%] left-[20%] w-[25%] h-[25%] bg-rose-500/5 blur-[100px] rounded-full mix-blend-screen" />
-        </div>
-
-      {/* Mobile Sidebar Overlay */}
+    <div className="min-h-screen bg-brand-light dark:bg-black text-black dark:text-white font-sans transition-colors duration-500 overflow-x-hidden">
       {isSidebarOpen && (
         <div 
-          className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-30 md:hidden animate-fade-in"
+          className="fixed inset-0 bg-black/20 backdrop-blur-sm z-30 md:hidden"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
@@ -188,10 +148,14 @@ const App: React.FC = () => {
         onClose={() => setIsSidebarOpen(false)}
       />
       
-      <div className="md:ml-64 relative z-10 flex flex-col min-h-screen transition-all duration-300">
-        <Header toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
+      <div className="md:ml-64 relative z-10 flex flex-col min-h-screen">
+        <Header 
+          toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} 
+          isDark={isDark}
+          toggleTheme={toggleTheme}
+        />
         
-        <main className="flex-1 p-4 md:p-8 lg:p-10 max-w-[1600px] mx-auto w-full relative">
+        <main className="flex-1 p-6 md:p-12 max-w-[1400px] mx-auto w-full">
             <div key={currentView} className="animate-fade-in-up">
                 {renderContent()}
             </div>

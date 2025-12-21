@@ -63,3 +63,38 @@ export const generateStudioImage = async (prompt: string): Promise<string | null
     return null;
   }
 };
+
+export const editStudioImage = async (base64ImageData: string, prompt: string): Promise<string | null> => {
+  const ai = getAIClient();
+  try {
+    // Extract base64 data if it includes a data URI prefix
+    const dataOnly = base64ImageData.includes(',') ? base64ImageData.split(',')[1] : base64ImageData;
+    
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash-image',
+      contents: {
+        parts: [
+          {
+            inlineData: {
+              data: dataOnly,
+              mimeType: 'image/png', 
+            },
+          },
+          { text: prompt },
+        ],
+      },
+    });
+    
+    if (response.candidates && response.candidates[0].content && response.candidates[0].content.parts) {
+        for (const part of response.candidates[0].content.parts) {
+            if (part.inlineData) {
+                return `data:image/png;base64,${part.inlineData.data}`;
+            }
+        }
+    }
+    return null;
+  } catch (error) {
+    console.error("Gemini Image Edit Error:", error);
+    return null;
+  }
+};

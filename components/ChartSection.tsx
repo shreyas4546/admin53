@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import {
   AreaChart,
@@ -27,77 +28,93 @@ const ChartSection: React.FC<ChartSectionProps> = ({ isDark }) => {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Ensure the component is mounted and layout is calculated before rendering the chart
-    setMounted(true);
+    // Ensuring the DOM is fully settled before rendering Recharts
+    const timer = setTimeout(() => setMounted(true), 150);
+    return () => clearTimeout(timer);
   }, []);
 
   return (
-    <div className="bg-white dark:bg-slate-900/40 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-6 h-[400px] transition-colors duration-300 flex flex-col shadow-sm">
-      <div className="flex justify-between items-center mb-6 shrink-0">
+    <div className="bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 rounded-3xl p-8 h-[450px] transition-all duration-500 flex flex-col shadow-sm">
+      <div className="flex justify-between items-center mb-10 shrink-0">
         <div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Weekly Engagement</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Visits vs Projects performance</p>
+            <h3 className="text-sm font-black uppercase tracking-widest text-black dark:text-white">Performance Pulse</h3>
+            <p className="text-[10px] text-brand-secondary font-bold uppercase tracking-widest mt-1">Global Interaction Index</p>
         </div>
-        <select className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-600 dark:text-slate-400 rounded-lg px-3 py-1.5 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
-            <option>Last 7 Days</option>
-            <option>Last 30 Days</option>
-            <option>This Year</option>
-        </select>
+        <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-black dark:bg-white animate-pulse"></span>
+            <span className="text-[10px] font-black uppercase tracking-widest">Live Data</span>
+        </div>
       </div>
-      <div className="flex-1 w-full min-h-0 min-w-0 relative">
+      
+      {/* 
+        Container for Recharts. 
+        Adding a fixed minimum height and overflow hidden to prevent measurement flashes.
+      */}
+      <div className="flex-1 w-full relative min-h-0 overflow-hidden">
         {mounted && (
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="99%" height="99%" debounce={50}>
             <AreaChart
               data={data}
-              margin={{
-                top: 10,
-                right: 10,
-                left: 0,
-                bottom: 0,
-              }}
+              margin={{ top: 0, right: 0, left: -25, bottom: 0 }}
             >
               <defs>
                 <linearGradient id="colorVisits" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                  <stop offset="5%" stopColor={isDark ? "#ffffff" : "#000000"} stopOpacity={0.15} />
+                  <stop offset="95%" stopColor={isDark ? "#ffffff" : "#000000"} stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "#1e293b" : "#e2e8f0"} vertical={false} />
+              <CartesianGrid 
+                strokeDasharray="0" 
+                stroke={isDark ? "#1a1a1a" : "#f1f1f1"} 
+                vertical={false} 
+              />
               <XAxis 
                   dataKey="name" 
-                  stroke={isDark ? "#475569" : "#94a3b8"}
-                  tick={{ fill: isDark ? '#64748b' : '#64748b', fontSize: 12 }} 
+                  stroke={isDark ? "#333" : "#e5e5e5"}
+                  tick={{ fill: isDark ? '#555' : '#757575', fontSize: 10, fontWeight: 900 }} 
                   axisLine={false}
                   tickLine={false}
-                  dy={10}
+                  dy={15}
               />
               <YAxis 
-                  stroke={isDark ? "#475569" : "#94a3b8"}
-                  tick={{ fill: isDark ? '#64748b' : '#64748b', fontSize: 12 }} 
+                  stroke={isDark ? "#333" : "#e5e5e5"}
+                  tick={{ fill: isDark ? '#555' : '#757575', fontSize: 10, fontWeight: 900 }} 
                   axisLine={false}
                   tickLine={false}
-                  dx={-10}
               />
               <Tooltip
+                cursor={{ stroke: isDark ? '#ffffff' : '#000000', strokeWidth: 1 }}
                 contentStyle={{
-                  backgroundColor: isDark ? 'rgba(2, 6, 23, 0.9)' : 'rgba(255, 255, 255, 0.95)',
-                  borderColor: isDark ? '#334155' : '#e2e8f0',
-                  borderRadius: '8px',
-                  color: isDark ? '#fff' : '#0f172a',
-                  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-                  border: '1px solid',
-                  backdropFilter: 'blur(4px)'
+                  backgroundColor: isDark ? '#000000' : '#ffffff',
+                  border: `1px solid ${isDark ? '#333333' : '#e5e5e5'}`,
+                  borderRadius: '0px', // Nike sharp corners
+                  padding: '16px',
+                  boxShadow: 'none',
                 }}
-                itemStyle={{ color: isDark ? '#cbd5e1' : '#475569', fontSize: '12px', fontWeight: 500 }}
+                labelStyle={{ 
+                  color: isDark ? '#ffffff' : '#000000', 
+                  fontSize: '10px', 
+                  fontWeight: 900, 
+                  textTransform: 'uppercase', 
+                  letterSpacing: '0.2em',
+                  marginBottom: '8px'
+                }}
+                itemStyle={{ 
+                  color: isDark ? '#757575' : '#000000', 
+                  fontSize: '12px', 
+                  fontWeight: 700,
+                  textTransform: 'uppercase'
+                }}
               />
               <Area
                 type="monotone"
                 dataKey="visits"
-                stroke="#6366f1" // Indigo-500
+                stroke={isDark ? "#ffffff" : "#000000"}
                 strokeWidth={3}
                 fillOpacity={1}
                 fill="url(#colorVisits)"
-                activeDot={{ r: 6, strokeWidth: 0, fill: '#818cf8' }}
+                activeDot={{ r: 5, strokeWidth: 0, fill: isDark ? '#ffffff' : '#000000' }}
+                animationDuration={1500}
               />
             </AreaChart>
           </ResponsiveContainer>
