@@ -68,11 +68,29 @@ const AIContentGenerator: React.FC = () => {
         setResultText(res.text);
         setResultSources(res.sources);
       } else {
-        const res = await mapsGrounding(prompt);
+        // Guideline: For maps grounding, try to include user location
+        let lat, lng;
+        if ("geolocation" in navigator) {
+            try {
+                const pos = await new Promise<GeolocationPosition>((res, rej) => navigator.geolocation.getCurrentPosition(res, rej));
+                lat = pos.coords.latitude;
+                lng = pos.coords.longitude;
+            } catch (e) {
+                console.debug("Location access denied or unavailable", e);
+            }
+        }
+        const res = await mapsGrounding(prompt, lat, lng);
         setResultText(res.text);
         setResultSources(res.sources);
       }
-    } catch (err) { setError("Grounding session failure."); }
+    } catch (err: any) { 
+        if (err?.message?.includes('Requested entity was not found')) {
+            setError("API KEY ERROR. PLEASE RE-SELECT KEY.");
+            if (typeof window.aistudio !== 'undefined') window.aistudio.openSelectKey();
+        } else {
+            setError("Grounding session failure."); 
+        }
+    }
     finally { setLoading(false); }
   };
 
@@ -108,8 +126,14 @@ const AIContentGenerator: React.FC = () => {
           setResultText(response);
         }
       }
-    } catch (err) {
-      setError("SYNC ERROR. REFRESH SESSION.");
+    } catch (err: any) {
+      // Guideline: Handle "Requested entity was not found" by prompting for key re-selection
+      if (err?.message?.includes('Requested entity was not found')) {
+        setError("API KEY VALIDATION FAILED. RE-SELECTING...");
+        if (typeof window.aistudio !== 'undefined') window.aistudio.openSelectKey();
+      } else {
+        setError("SYNC ERROR. REFRESH SESSION.");
+      }
     } finally {
       setLoading(false);
     }
@@ -253,12 +277,12 @@ const AIContentGenerator: React.FC = () => {
             {error && <p className="text-rose-600 text-[10px] font-black uppercase mb-6 tracking-widest">{error}</p>}
             <button
               onClick={handleGenerate}
-              disabled={loading || mode === 'grounding'}
+              disabled={loading}
               className={`w-full py-6 text-[12px] font-black uppercase tracking-[0.4em] rounded-[30px] transition-all disabled:opacity-20 flex items-center justify-center gap-4 active:scale-[0.98] shadow-2xl
                 ${loading ? 'bg-brand-secondary text-white' : 'bg-black dark:bg-white text-white dark:text-black'}
               `}
             >
-              {loading ? loadingMsg : (sourceAsset ? 'Apply Mutation' : 'Execute Sync')}
+              {loading ? loadingMsg : (sourceAsset ? 'Apply Mutation' : (mode === 'grounding' ? 'Grounding Standby' : 'Execute Sync'))}
               {loading && <div className="w-4 h-4 border-2 border-white dark:border-black border-t-transparent rounded-full animate-spin"></div>}
             </button>
         </div>
@@ -313,7 +337,7 @@ const AIContentGenerator: React.FC = () => {
                         <p className="text-[10px] font-black uppercase tracking-[0.4em] text-brand-secondary mb-6">Grounding Sources</p>
                         <div className="grid grid-cols-1 gap-4">
                           {resultSources.map((s, i) => (
-                            <a key={i} href={s.web?.uri || s.maps?.uri} target="_blank" className="flex items-center justify-between p-5 bg-white dark:bg-black rounded-3xl border border-brand-border dark:border-slate-800 hover:border-black dark:hover:border-white transition-all group/source">
+                            <a key={i} href={s.web?.uri || s.maps?.uri} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-5 bg-white dark:bg-black rounded-3xl border border-brand-border dark:border-slate-800 hover:border-black dark:hover:border-white transition-all group/source">
                               <span className="text-[10px] font-bold uppercase tracking-widest truncate max-w-xs">{s.web?.title || s.maps?.title || 'External Intelligence'}</span>
                               <Play className="w-3.5 h-3.5 opacity-0 group-hover/source:opacity-100 transition-all" />
                             </a>

@@ -12,11 +12,21 @@ import Footer from './components/Footer';
 import { ViewState, StatMetric } from './types';
 import { Camera, Sparkles, FolderKanban, Clock } from './components/Icons';
 
+declare global {
+  interface Window {
+    aistudio: {
+      hasSelectedApiKey: () => Promise<boolean>;
+      openSelectKey: () => Promise<void>;
+    };
+  }
+}
+
 const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewState>(ViewState.DASHBOARD);
   const [isDark, setIsDark] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [hasKey, setHasKey] = useState<boolean | null>(null);
 
   useEffect(() => {
     if (isDark) {
@@ -27,11 +37,30 @@ const App: React.FC = () => {
   }, [isDark]);
 
   useEffect(() => {
+    // Check for selected API key on mount per guidelines
+    const checkApiKey = async () => {
+      if (typeof window.aistudio !== 'undefined') {
+        const selected = await window.aistudio.hasSelectedApiKey();
+        setHasKey(selected);
+      } else {
+        setHasKey(true); // Default to true if helper not present
+      }
+    };
+    checkApiKey();
+
     const timer = setTimeout(() => {
       setIsLoading(false);
     }, 1800);
     return () => clearTimeout(timer);
   }, []);
+
+  const handleOpenKeySelector = async () => {
+    if (typeof window.aistudio !== 'undefined') {
+      await window.aistudio.openSelectKey();
+      // Assume success after opening per guidelines to mitigate race conditions
+      setHasKey(true);
+    }
+  };
 
   const toggleTheme = () => setIsDark(!isDark);
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
@@ -192,6 +221,37 @@ const App: React.FC = () => {
           <Camera className="w-12 h-12 text-black dark:text-white animate-pulse" />
           <h1 className="mt-8 text-2xl nike-title tracking-[1em] translate-x-[0.5em]">SMITH</h1>
           <p className="mt-4 text-[9px] font-black uppercase tracking-[0.5em] text-brand-secondary animate-pulse">Syncing Studio Records</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Mandatory API Key Selection UI
+  if (hasKey === false) {
+    return (
+      <div className="fixed inset-0 bg-white dark:bg-black z-[60] flex items-center justify-center p-6 text-black dark:text-white">
+        <div className="max-w-md w-full text-center space-y-8 animate-fade-in">
+           <Camera className="w-16 h-16 mx-auto text-black dark:text-white" />
+           <h1 className="text-4xl nike-title tracking-tighter uppercase">Authentication Required</h1>
+           <p className="text-brand-secondary text-[11px] font-black uppercase tracking-[0.4em] leading-relaxed">
+             Smith Studio 2.0 requires a valid AI Studio API key from a paid Google Cloud project to operate advanced rendering pipelines.
+           </p>
+           <div className="space-y-4">
+             <button 
+               onClick={handleOpenKeySelector}
+               className="w-full py-6 bg-black dark:bg-white text-white dark:text-black rounded-[30px] text-[12px] font-black uppercase tracking-[0.4em] shadow-2xl hover:scale-[1.02] transition-all active:scale-95"
+             >
+               Open Key Vault
+             </button>
+             <a 
+               href="https://ai.google.dev/gemini-api/docs/billing" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               className="block text-[9px] font-black text-brand-secondary hover:text-black dark:hover:text-white uppercase tracking-widest transition-colors"
+             >
+               Billing & Setup Guide
+             </a>
+           </div>
         </div>
       </div>
     );

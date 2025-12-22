@@ -60,7 +60,7 @@ export const generateStudioImage = async (prompt: string, size: '1K' | '2K' | '4
     return null;
   } catch (error) {
     console.error("Gemini Image Error:", error);
-    return null;
+    throw error; // Propagate for App/Component to handle potential API key re-selection
   }
 };
 
@@ -77,18 +77,20 @@ export const generateStudioVideo = async (prompt: string, aspectRatio: '16:9' | 
       }
     });
 
+    // Polling interval increased to 10s per Gemini guidelines
     while (!operation.done) {
-      await new Promise(resolve => setTimeout(resolve, 5000));
+      await new Promise(resolve => setTimeout(resolve, 10000));
       operation = await ai.operations.getVideosOperation({operation: operation});
     }
 
     const downloadLink = operation.response?.generatedVideos?.[0]?.video?.uri;
+    // Append API key when fetching from download link
     const response = await fetch(`${downloadLink}&key=${process.env.API_KEY}`);
     const blob = await response.blob();
     return URL.createObjectURL(blob);
   } catch (error) {
     console.error("Veo Video Error:", error);
-    return null;
+    throw error; // Propagate for key management
   }
 };
 
@@ -216,7 +218,7 @@ export const generateTTS = async (text: string, voice: string = 'Kore'): Promise
   }
 };
 
-// Utils for audio
+// Utils for audio decoding
 function decode(base64: string) {
   const binaryString = atob(base64);
   const len = binaryString.length;
