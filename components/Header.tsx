@@ -58,10 +58,6 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, isDark, toggleTheme }) =
             )}
           </button>
         )}
-
-        <button className="text-[11px] font-black uppercase tracking-widest text-brand-secondary hover:text-black dark:hover:text-white transition-colors hidden md:block">
-          Support
-        </button>
         
         <button className="relative text-black dark:text-white p-1 hover:scale-110 transition-transform">
           <Bell className="w-5 h-5" />
