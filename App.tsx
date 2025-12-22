@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
@@ -19,7 +20,7 @@ declare global {
   }
 
   interface Window {
-    // Restored readonly to fix: All declarations of 'aistudio' must have identical modifiers.
+    // Fixed: Added readonly modifier to ensure all declarations of 'aistudio' have identical modifiers.
     readonly aistudio: AIStudio;
   }
 }

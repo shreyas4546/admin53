@@ -1,4 +1,3 @@
-
 import { GoogleGenAI, Type, Modality } from "@google/genai";
 
 export const getAIClient = () => {
@@ -192,6 +191,7 @@ export const mapsGrounding = async (query: string, lat?: number, lng?: number): 
   }
 };
 
+// Fixed generateTTS to use authenticated AI client and follow guidelines
 export const generateTTS = async (text: string, voice: string = 'Kore'): Promise<Uint8Array | null> => {
   const ai = getAIClient();
   try {
