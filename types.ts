@@ -14,14 +14,8 @@ export interface Project {
   status: 'In Progress' | 'Completed' | 'Pending';
   dueDate: string;
   budget: number;
-}
-
-export interface ActivityLog {
-  id: string;
-  user: string;
-  action: string;
-  time: string;
-  avatar: string;
+  category: 'Wedding' | 'Pre-Wedding' | 'Portrait' | 'Event' | 'Corporate';
+  thumbnail?: string;
 }
 
 export interface StatMetric {

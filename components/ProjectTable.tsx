@@ -1,15 +1,15 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { Project } from '../types';
-import { Search, Edit, Trash2, CalendarIcon, ChevronLeft, ChevronRight } from './Icons';
+import { Search, Edit, Trash2 } from './Icons';
 
-// Exported for use in CalendarView and other components
 export const initialProjects: Project[] = [
-  { id: '1', name: 'Luxury Real Estate', client: 'Oceania Group', status: 'In Progress', dueDate: 'Dec 15, 2023', budget: 1500000 },
-  { id: '2', name: 'Fintech App Design', client: 'Volt Systems', status: 'In Progress', dueDate: 'Nov 20, 2023', budget: 900000 },
-  { id: '3', name: 'Brand Identity', client: 'Lumina Craft', status: 'Completed', dueDate: 'Oct 10, 2023', budget: 450000 },
-  { id: '4', name: 'UI/UX Audit', client: 'EcoSphere', status: 'Pending', dueDate: 'Nov 05, 2023', budget: 120000 },
-  { id: '5', name: '3D Visualization', client: 'Modern Arch', status: 'Pending', dueDate: 'Jan 12, 2024', budget: 850000 },
+  { id: 'PRJ-101', name: 'Wedding Photography', client: 'Sharma Residency', status: 'In Progress', dueDate: 'Dec 15, 2024', budget: 150000, category: 'Wedding' },
+  { id: 'PRJ-102', name: 'Pre-Wedding Shoot', client: 'Arjun & Meera', status: 'In Progress', dueDate: 'Nov 20, 2024', budget: 40000, category: 'Pre-Wedding' },
+  { id: 'PRJ-103', name: 'Portrait Session', client: 'Dr. Vivek Oberoi', status: 'Completed', dueDate: 'Oct 10, 2024', budget: 15000, category: 'Portrait' },
+  { id: 'PRJ-104', name: 'Event Videography', client: 'Global Gala 2024', status: 'Pending', dueDate: 'Dec 25, 2024', budget: 90000, category: 'Event' },
+  { id: 'PRJ-105', name: 'Wedding Photography', client: 'Kapoor Nuptials', status: 'Pending', dueDate: 'Jan 12, 2025', budget: 150000, category: 'Wedding' },
+  { id: 'PRJ-106', name: 'Portrait Session', client: 'Riya Sen (Portfolio)', status: 'Completed', dueDate: 'Nov 05, 2024', budget: 15000, category: 'Portrait' },
 ];
 
 const StatusBadge = ({ status }: { status: string }) => {
@@ -27,20 +27,24 @@ const StatusBadge = ({ status }: { status: string }) => {
 
 const ProjectTable: React.FC = () => {
   const [search, setSearch] = useState('');
-  const filtered = initialProjects.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
+  const filtered = initialProjects.filter(p => 
+    p.name.toLowerCase().includes(search.toLowerCase()) || 
+    p.client.toLowerCase().includes(search.toLowerCase()) ||
+    p.category.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm hover:border-black dark:hover:border-white transition-all duration-500">
         <div className="p-10 border-b border-brand-border dark:border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
             <div>
-              <h3 className="text-sm font-black uppercase tracking-[0.3em]">Master Catalog</h3>
-              <p className="text-[10px] text-brand-secondary font-bold uppercase tracking-widest mt-1">Inventory Management v2.0</p>
+              <h3 className="text-sm font-black uppercase tracking-[0.3em]">Operational Pipeline</h3>
+              <p className="text-[10px] text-brand-secondary font-bold uppercase tracking-widest mt-1">Smith Studio Service Matrix</p>
             </div>
             <div className="relative w-full sm:w-auto">
                 <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-secondary" />
                 <input 
                     type="text" 
-                    placeholder="SEARCH RECORDS..." 
+                    placeholder="FILTER BY SERVICE OR CLIENT..." 
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className="bg-transparent border-none pl-7 pr-4 py-1 text-xs font-black outline-none w-full placeholder:text-brand-border dark:placeholder:text-slate-700"
@@ -51,11 +55,12 @@ const ProjectTable: React.FC = () => {
             <table className="w-full text-left">
                 <thead className="text-[9px] font-black uppercase tracking-[0.3em] text-brand-secondary border-b border-brand-border dark:border-slate-800">
                     <tr>
-                        <th className="px-10 py-6">Asset Identification</th>
+                        <th className="px-10 py-6">Service Type</th>
                         <th className="px-10 py-6">Stakeholder</th>
-                        <th className="px-10 py-6">State</th>
-                        <th className="px-10 py-6">Timeline</th>
-                        <th className="px-10 py-6 text-right">Valuation</th>
+                        <th className="px-10 py-6">Production Status</th>
+                        <th className="px-10 py-6">Target Date</th>
+                        <th className="px-10 py-6 text-right">Package Valuation</th>
+                        <th className="px-10 py-6 text-center">Control</th>
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-brand-border dark:divide-slate-800">
@@ -64,7 +69,7 @@ const ProjectTable: React.FC = () => {
                             <td className="px-10 py-7">
                               <div className="flex flex-col">
                                 <span className="font-black text-xs uppercase tracking-tighter text-black dark:text-white group-hover:translate-x-1 transition-transform">{p.name}</span>
-                                <span className="text-[9px] text-brand-secondary font-bold mt-1">ID: {p.id.padStart(4, '0')}</span>
+                                <span className="text-[9px] text-brand-secondary font-bold mt-1 uppercase tracking-widest">{p.category}</span>
                               </div>
                             </td>
                             <td className="px-10 py-7 text-xs text-black dark:text-slate-300 font-bold uppercase tracking-wide">{p.client}</td>
@@ -73,11 +78,21 @@ const ProjectTable: React.FC = () => {
                             <td className="px-10 py-7 text-right">
                               <span className="font-black text-xs tracking-tighter text-black dark:text-white">₹{p.budget.toLocaleString()}</span>
                             </td>
+                            <td className="px-10 py-7">
+                                <div className="flex items-center justify-center gap-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <button className="text-brand-secondary hover:text-black dark:hover:text-white transition-colors" title="Edit Record">
+                                        <Edit className="w-4 h-4" />
+                                    </button>
+                                    <button className="text-brand-secondary hover:text-rose-600 transition-colors" title="Delete Record">
+                                        <Trash2 className="w-4 h-4" />
+                                    </button>
+                                </div>
+                            </td>
                         </tr>
                     )) : (
                       <tr>
-                        <td colSpan={5} className="px-10 py-20 text-center text-[10px] font-black uppercase tracking-[0.4em] text-brand-secondary opacity-40">
-                          Zero Results Found
+                        <td colSpan={6} className="px-10 py-20 text-center text-[10px] font-black uppercase tracking-[0.4em] text-brand-secondary opacity-40">
+                          Empty Production Queue
                         </td>
                       </tr>
                     )}
