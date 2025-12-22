@@ -1,3 +1,4 @@
+
 export enum ViewState {
   DASHBOARD = 'DASHBOARD',
   PROJECTS = 'PROJECTS',
@@ -5,6 +6,16 @@ export enum ViewState {
   SETTINGS = 'SETTINGS',
   ANALYTICS = 'ANALYTICS',
   CALENDAR = 'CALENDAR'
+}
+
+export type UserRole = 'ADMIN' | 'OPERATOR' | 'EDITOR';
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  avatar?: string;
 }
 
 export interface Project {

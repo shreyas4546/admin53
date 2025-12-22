@@ -10,8 +10,10 @@ import CalendarView from './components/CalendarView';
 import SettingsView from './components/SettingsView';
 import Footer from './components/Footer';
 import Intro3D from './components/Intro3D';
-import { ViewState, StatMetric } from './types';
-import { Camera } from './components/Icons';
+import Login from './components/Login';
+import InfiniteCarousel from './components/InfiniteCarousel';
+import { ViewState, StatMetric, User } from './types';
+import { Camera, Globe, Sparkles, Video, Brain } from './components/Icons';
 
 declare global {
   interface AIStudio {
@@ -20,7 +22,6 @@ declare global {
   }
 
   interface Window {
-    // Fixed: Added optional modifier to aistudio to match standard global declarations in this context.
     aistudio?: AIStudio;
   }
 }
@@ -31,7 +32,12 @@ const App: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [hasApiKey, setHasApiKey] = useState<boolean | null>(null);
+  
+  // Auth State
+  const [user, setUser] = useState<User | null>(null);
+  const [isAuthChecking, setIsAuthChecking] = useState(true);
 
+  // Theme Sync
   useEffect(() => {
     if (isDark) {
       document.documentElement.classList.add('dark');
@@ -40,7 +46,20 @@ const App: React.FC = () => {
     }
   }, [isDark]);
 
-  // Manage body overflow during loading state to prevent background scrolling
+  // Auth Persistence Check
+  useEffect(() => {
+    const savedUser = localStorage.getItem('smith_studio_user');
+    if (savedUser) {
+      try {
+        setUser(JSON.parse(savedUser));
+      } catch (e) {
+        console.error("Auth hydration failed");
+      }
+    }
+    setIsAuthChecking(false);
+  }, []);
+
+  // Scrolling Lock for Loading
   useEffect(() => {
     if (isLoading) {
       document.body.style.overflow = 'hidden';
@@ -52,7 +71,7 @@ const App: React.FC = () => {
     };
   }, [isLoading]);
 
-  // Initial check for API key selection
+  // API Key Check
   useEffect(() => {
     const checkApiKey = async () => {
       if (window.aistudio) {
@@ -66,6 +85,18 @@ const App: React.FC = () => {
     };
     checkApiKey();
   }, []);
+
+  const handleLogin = (newUser: User) => {
+    setUser(newUser);
+    localStorage.setItem('smith_studio_user', JSON.stringify(newUser));
+    // Reset view to dashboard on login
+    setCurrentView(ViewState.DASHBOARD);
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    localStorage.removeItem('smith_studio_user');
+  };
 
   const toggleTheme = () => setIsDark(!isDark);
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
@@ -84,7 +115,45 @@ const App: React.FC = () => {
     }
   };
 
+  const tickerItems = [
+    "PRECISION CAPTURE", "CINEMATIC EXCELLENCE", "AI INTEGRATION", "SMITH STUDIO 2.0", 
+    "HIGH FIDELITY RENDERING", "GLOBAL OPERATIONS", "CREATIVE DOMINANCE", "FUTURE OF IMAGING"
+  ].map((text, i) => (
+    <span key={i} className="nike-title text-4xl md:text-6xl text-brand-secondary/20 dark:text-white/10 select-none px-4 italic">
+      {text}
+    </span>
+  ));
+
+  const partnerItems = [
+    { name: 'Gemini Pro', icon: Brain },
+    { name: 'Veo Engine', icon: Video },
+    { name: 'Flash 2.5', icon: Sparkles },
+    { name: 'Global CDN', icon: Globe },
+    { name: 'Capture Core', icon: Camera }
+  ].map((partner, i) => (
+    <div key={i} className="flex items-center gap-3 px-8 py-3 bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 rounded-full group hover:border-black dark:hover:border-white transition-all shadow-sm">
+      <partner.icon className="w-5 h-5 text-orange-500 group-hover:scale-110 transition-transform" />
+      <span className="text-[10px] font-black uppercase tracking-widest text-black dark:text-white">{partner.name}</span>
+    </div>
+  ));
+
   const renderContent = () => {
+    // Guards for restricted roles
+    if (user?.role === 'OPERATOR') {
+      if (currentView === ViewState.ANALYTICS || currentView === ViewState.SETTINGS) {
+        return (
+          <div className="flex flex-col items-center justify-center min-h-[400px] text-center p-12 bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 rounded-[40px] shadow-sm">
+             <div className="w-20 h-20 bg-rose-500/10 rounded-full flex items-center justify-center mb-8">
+                <Globe className="w-10 h-10 text-rose-500" />
+             </div>
+             <h2 className="text-4xl nike-title mb-4">ACCESS DENIED</h2>
+             <p className="text-brand-secondary font-bold uppercase tracking-widest text-xs">Administrative Clearance Required for Terminal {currentView}</p>
+             <button onClick={() => setCurrentView(ViewState.DASHBOARD)} className="mt-10 px-10 py-4 bg-black dark:bg-white text-white dark:text-black text-[10px] font-black uppercase tracking-widest rounded-full">Return to Safe Sector</button>
+          </div>
+        );
+      }
+    }
+
     if (currentView === ViewState.AI_STUDIO && hasApiKey === false) {
       return (
         <div className="flex flex-col items-center justify-center min-h-[500px] p-12 bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 rounded-[40px] text-center shadow-xl animate-fade-in">
@@ -178,10 +247,20 @@ const App: React.FC = () => {
               </div>
             </div>
 
+            {/* Branding Infinite Ticker */}
+            <div className="py-8 border-y border-brand-border dark:border-slate-900 overflow-hidden">
+               <InfiniteCarousel items={tickerItems} speed="fast" />
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {metrics.map((metric, index) => (
                 <StatsCard key={index} metric={metric} index={index} />
               ))}
+            </div>
+
+            {/* Partner Logos Carousel */}
+            <div className="bg-brand-light dark:bg-black py-4">
+               <InfiniteCarousel items={partnerItems} speed="slow" direction="right" />
             </div>
             
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
@@ -253,6 +332,10 @@ const App: React.FC = () => {
     return <Intro3D onComplete={() => setIsLoading(false)} />;
   }
 
+  if (!user && !isAuthChecking) {
+    return <Login onLogin={handleLogin} />;
+  }
+
   return (
     <div className="min-h-screen bg-brand-light dark:bg-black text-black dark:text-white font-sans transition-colors duration-500 overflow-x-hidden selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black">
       <div 
@@ -265,6 +348,8 @@ const App: React.FC = () => {
         onNavigate={setCurrentView}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
+        user={user}
+        onLogout={handleLogout}
       />
       
       <div className={`relative z-10 flex flex-col min-h-screen transition-all duration-300 ${isSidebarOpen ? 'md:ml-64' : 'ml-0'}`}>

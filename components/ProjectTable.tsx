@@ -10,6 +10,8 @@ export const initialProjectsData: Project[] = [
   { id: 'PRJ-104', name: 'Event Videography', client: 'Global Gala 2024', status: 'Pending', dueDate: 'Dec 25, 2024', budget: 90000, category: 'Event' },
   { id: 'PRJ-105', name: 'Wedding Photography', client: 'Kapoor Nuptials', status: 'Pending', dueDate: 'Jan 12, 2025', budget: 150000, category: 'Wedding' },
   { id: 'PRJ-106', name: 'Portrait Session', client: 'Riya Sen (Portfolio)', status: 'Completed', dueDate: 'Nov 05, 2024', budget: 15000, category: 'Portrait' },
+  { id: 'PRJ-107', name: 'Corporate Headshots', client: 'Tech Global Inc', status: 'Pending', dueDate: 'Jan 20, 2025', budget: 65000, category: 'Corporate' },
+  { id: 'PRJ-108', name: 'Fashion Editorial', client: 'Vogue India', status: 'In Progress', dueDate: 'Feb 05, 2025', budget: 120000, category: 'Portrait' },
 ];
 
 const StatusBadge = ({ status }: { status: string }) => {
@@ -71,7 +73,7 @@ const ProjectTable: React.FC = () => {
     <div className="bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 rounded-[30px] md:rounded-[40px] overflow-hidden shadow-sm hover:border-black dark:hover:border-white transition-all duration-500 relative">
         
         {/* Bulk Action Header Overlay */}
-        <div className={`absolute top-0 left-0 right-0 z-20 bg-black dark:bg-white text-white dark:text-black px-4 md:px-10 min-h-[88px] flex flex-col md:flex-row items-center justify-between gap-4 py-4 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${selectedIds.size > 0 ? 'translate-y-0' : '-translate-y-full'}`}>
+        <div className={`absolute top-0 left-0 right-0 z-30 bg-black dark:bg-white text-white dark:text-black px-4 md:px-10 min-h-[88px] flex flex-col md:flex-row items-center justify-between gap-4 py-4 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${selectedIds.size > 0 ? 'translate-y-0' : '-translate-y-full'}`}>
             <div className="flex items-center gap-4 md:gap-8 w-full md:w-auto">
                 <button onClick={() => setSelectedIds(new Set())} className="hover:scale-110 transition-transform p-2">
                     <X className="w-5 h-5" />
@@ -98,7 +100,7 @@ const ProjectTable: React.FC = () => {
         </div>
 
         {/* Filter Bar */}
-        <div className="p-6 md:p-10 border-b border-brand-border dark:border-slate-800 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+        <div className="p-6 md:p-10 border-b border-brand-border dark:border-slate-800 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bg-white dark:bg-slate-900 relative z-20">
             <div className="w-full lg:w-auto">
               <h3 className="text-sm font-black uppercase tracking-[0.3em]">Operational Pipeline</h3>
               <p className="text-[10px] text-brand-secondary font-bold uppercase tracking-widest mt-1">Smith Studio Service Matrix</p>
@@ -125,7 +127,7 @@ const ProjectTable: React.FC = () => {
                 <button onClick={toggleSelectAll} className="flex lg:hidden items-center justify-center p-3 border-2 border-black dark:border-white rounded-full">
                     <Check className={`w-4 h-4 transition-opacity ${isAllSelected ? 'opacity-100' : 'opacity-20'}`} />
                 </button>
-        </div>
+            </div>
         </div>
 
         {/* Mobile Grid View (Hidden on Tablet/Desktop) */}
@@ -192,11 +194,11 @@ const ProjectTable: React.FC = () => {
         </div>
 
         {/* Desktop Table View (Hidden on Mobile) */}
-        <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left table-fixed min-w-[1000px]">
-                <thead className="text-[9px] font-black uppercase tracking-[0.3em] text-brand-secondary border-b border-brand-border dark:border-slate-800">
-                    <tr>
-                        <th className="px-10 py-6 w-20">
+        <div className="hidden md:block overflow-auto max-h-[600px] custom-scrollbar">
+            <table className="w-full text-left table-fixed min-w-[1000px] border-separate border-spacing-0">
+                <thead className="sticky top-0 z-10 text-[9px] font-black uppercase tracking-[0.3em] text-brand-secondary">
+                    <tr className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md">
+                        <th className="px-10 py-6 w-20 border-b border-brand-border dark:border-slate-800">
                             <button 
                                 onClick={toggleSelectAll}
                                 className={`w-5 h-5 flex items-center justify-center border-2 transition-all ${isAllSelected ? 'bg-black dark:bg-white border-black dark:border-white' : 'border-brand-border dark:border-slate-700 hover:border-black dark:hover:border-white'}`}
@@ -204,12 +206,12 @@ const ProjectTable: React.FC = () => {
                                 {isAllSelected && <Check className="w-3 h-3 text-white dark:text-black" />}
                             </button>
                         </th>
-                        <th className="px-10 py-6 w-1/4">Service Type</th>
-                        <th className="px-10 py-6">Stakeholder</th>
-                        <th className="px-10 py-6">Production Status</th>
-                        <th className="px-10 py-6">Target Date</th>
-                        <th className="px-10 py-6 text-right">Package Valuation</th>
-                        <th className="px-10 py-6 text-center w-32">Control</th>
+                        <th className="px-10 py-6 w-1/4 border-b border-brand-border dark:border-slate-800">Service Type</th>
+                        <th className="px-10 py-6 border-b border-brand-border dark:border-slate-800">Stakeholder</th>
+                        <th className="px-10 py-6 border-b border-brand-border dark:border-slate-800">Production Status</th>
+                        <th className="px-10 py-6 border-b border-brand-border dark:border-slate-800">Target Date</th>
+                        <th className="px-10 py-6 text-right border-b border-brand-border dark:border-slate-800">Package Valuation</th>
+                        <th className="px-10 py-6 text-center w-32 border-b border-brand-border dark:border-slate-800">Control</th>
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-brand-border dark:divide-slate-800">

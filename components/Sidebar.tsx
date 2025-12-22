@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { ViewState } from '../types';
+import { ViewState, User } from '../types';
 import { LayoutDashboard, FolderKanban, Sparkles, BarChart3, Settings, Camera, LogOut, X, CalendarIcon, ChevronLeft } from './Icons';
 
 interface SidebarProps {
@@ -8,17 +8,23 @@ interface SidebarProps {
   onNavigate: (view: ViewState) => void;
   isOpen: boolean;
   onClose: () => void;
+  user: User | null;
+  onLogout: () => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isOpen, onClose }) => {
+const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isOpen, onClose, user, onLogout }) => {
   const menuItems = [
-    { id: ViewState.DASHBOARD, label: 'Overview', icon: LayoutDashboard },
-    { id: ViewState.PROJECTS, label: 'Projects', icon: FolderKanban },
-    { id: ViewState.CALENDAR, label: 'Schedule', icon: CalendarIcon },
-    { id: ViewState.AI_STUDIO, label: 'AI Studio', icon: Sparkles },
-    { id: ViewState.ANALYTICS, label: 'Analytics', icon: BarChart3 },
-    { id: ViewState.SETTINGS, label: 'Settings', icon: Settings },
+    { id: ViewState.DASHBOARD, label: 'Overview', icon: LayoutDashboard, roles: ['ADMIN', 'OPERATOR'] },
+    { id: ViewState.PROJECTS, label: 'Projects', icon: FolderKanban, roles: ['ADMIN', 'OPERATOR'] },
+    { id: ViewState.CALENDAR, label: 'Schedule', icon: CalendarIcon, roles: ['ADMIN', 'OPERATOR'] },
+    { id: ViewState.AI_STUDIO, label: 'AI Studio', icon: Sparkles, roles: ['ADMIN', 'OPERATOR'] },
+    { id: ViewState.ANALYTICS, label: 'Analytics', icon: BarChart3, roles: ['ADMIN'] },
+    { id: ViewState.SETTINGS, label: 'Settings', icon: Settings, roles: ['ADMIN'] },
   ];
+
+  const filteredItems = menuItems.filter(item => 
+    !user || item.roles.includes(user.role)
+  );
 
   const handleNavigation = (id: ViewState) => {
     onNavigate(id);
@@ -37,7 +43,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isOpen, onCl
     >
       <div className="p-8 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-black dark:bg-white rounded-none flex items-center justify-center text-white dark:text-black">
+          <div className="w-10 h-10 bg-black dark:bg-white rounded-none flex items-center justify-center text-white dark:text-black shadow-lg">
             <Camera className="w-6 h-6" />
           </div>
           <h1 className="text-xl nike-title tracking-tighter">Smith</h1>
@@ -52,7 +58,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isOpen, onCl
       </div>
 
       <nav className="flex-1 px-4 space-y-1 mt-8 overflow-y-auto custom-scrollbar">
-        {menuItems.map((item, index) => {
+        {filteredItems.map((item, index) => {
           const isActive = currentView === item.id;
           return (
             <button
@@ -76,20 +82,32 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isOpen, onCl
         })}
       </nav>
 
-      <div className="p-8 border-t border-brand-border/30 dark:border-slate-900">
+      {/* Health & User Profile */}
+      <div className="p-8 border-t border-brand-border/30 dark:border-slate-900 space-y-6">
+        <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]"></span>
+                <span className="text-[7px] font-black uppercase tracking-[0.2em] opacity-40">System_OK</span>
+            </div>
+            <span className="text-[7px] font-black uppercase tracking-[0.2em] opacity-40">Sync_99.9%</span>
+        </div>
+
         <div className="flex items-center gap-4 group cursor-pointer">
-            <div className="w-10 h-10 bg-brand-light dark:bg-slate-800 flex items-center justify-center font-black text-xs rounded-lg transition-transform group-hover:scale-110">
-                AS
+            <div className="w-10 h-10 bg-brand-light dark:bg-slate-800 flex items-center justify-center font-black text-xs rounded-lg transition-transform group-hover:scale-110 shadow-sm">
+                {user?.name.split(' ').map(n => n[0]).join('') || '??'}
             </div>
             <div className="flex-1 overflow-hidden">
-                <p className="text-xs font-black uppercase tracking-widest truncate">Alex Smith</p>
+                <p className="text-xs font-black uppercase tracking-widest truncate">{user?.name || 'Guest'}</p>
                 <div className="mt-1">
-                  <span className="px-2 py-0.5 bg-black/5 dark:bg-white/10 border border-brand-border dark:border-slate-800 rounded-full text-[8px] font-black uppercase tracking-[0.2em] text-brand-secondary">
-                    Administrator
+                  <span className={`px-2 py-0.5 border border-brand-border dark:border-slate-800 rounded-full text-[8px] font-black uppercase tracking-[0.2em] ${user?.role === 'ADMIN' ? 'bg-black text-white dark:bg-white dark:text-black' : 'bg-brand-light dark:bg-black text-brand-secondary'}`}>
+                    {user?.role || 'Restricted'}
                   </span>
                 </div>
-                <button className="text-[10px] font-bold text-brand-secondary hover:text-black dark:hover:text-white transition-colors flex items-center gap-1 mt-3">
-                    Sign Out <LogOut className="w-3 h-3" />
+                <button 
+                  onClick={onLogout}
+                  className="text-[10px] font-bold text-brand-secondary hover:text-black dark:hover:text-white transition-colors flex items-center gap-1 mt-3"
+                >
+                    Term. Sign Out <LogOut className="w-3 h-3" />
                 </button>
             </div>
         </div>
