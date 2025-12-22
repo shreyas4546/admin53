@@ -31,7 +31,6 @@ const App: React.FC = () => {
   const [isDark, setIsDark] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [hasApiKey, setHasApiKey] = useState<boolean | null>(null);
   
   // Auth State
   const [user, setUser] = useState<User | null>(null);
@@ -71,25 +70,9 @@ const App: React.FC = () => {
     };
   }, [isLoading]);
 
-  // API Key Check
-  useEffect(() => {
-    const checkApiKey = async () => {
-      if (window.aistudio) {
-        try {
-          const selected = await window.aistudio.hasSelectedApiKey();
-          setHasApiKey(selected);
-        } catch (error) {
-          console.error("Failed to check API key status:", error);
-        }
-      }
-    };
-    checkApiKey();
-  }, []);
-
   const handleLogin = (newUser: User) => {
     setUser(newUser);
     localStorage.setItem('smith_studio_user', JSON.stringify(newUser));
-    // Reset view to dashboard on login
     setCurrentView(ViewState.DASHBOARD);
   };
 
@@ -107,13 +90,6 @@ const App: React.FC = () => {
     { label: 'Galleries Online', value: '184', change: '+12%', trend: 'up' },
     { label: 'Inquiry Conv.', value: '18%', change: '-2%', trend: 'down' },
   ];
-
-  const handleOpenKeySelector = async () => {
-    if (window.aistudio) {
-      await window.aistudio.openSelectKey();
-      setHasApiKey(true);
-    }
-  };
 
   const tickerItems = [
     "PRECISION CAPTURE", "CINEMATIC EXCELLENCE", "AI INTEGRATION", "SMITH STUDIO 2.0", 
@@ -138,7 +114,6 @@ const App: React.FC = () => {
   ));
 
   const renderContent = () => {
-    // Guards for restricted roles
     if (user?.role === 'OPERATOR') {
       if (currentView === ViewState.ANALYTICS || currentView === ViewState.SETTINGS) {
         return (
@@ -152,34 +127,6 @@ const App: React.FC = () => {
           </div>
         );
       }
-    }
-
-    if (currentView === ViewState.AI_STUDIO && hasApiKey === false) {
-      return (
-        <div className="flex flex-col items-center justify-center min-h-[500px] p-12 bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 rounded-[40px] text-center shadow-xl animate-fade-in">
-          <Camera className="w-16 h-16 text-brand-secondary mb-8 opacity-20" />
-          <h2 className="text-4xl nike-title mb-6 text-black dark:text-white">Premium Engine Access</h2>
-          <p className="text-brand-secondary max-w-md mb-12 font-medium">
-            Studio Engine 2.0 requires a paid API key for high-fidelity generation (Veo Video, Pro Imaging, and Advanced Reasoning).
-          </p>
-          <div className="flex flex-col gap-6 items-center">
-            <button 
-              onClick={handleOpenKeySelector}
-              className="px-12 py-5 bg-black dark:bg-white text-white dark:text-black rounded-full text-[11px] font-black uppercase tracking-[0.4em] hover:scale-105 transition-all shadow-2xl active:scale-95"
-            >
-              Select Paid API Key
-            </button>
-            <a 
-              href="https://ai.google.dev/gemini-api/docs/billing" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="text-[10px] font-bold text-brand-secondary hover:text-black dark:hover:text-white transition-colors underline underline-offset-8"
-            >
-              Learn about Billing Requirements
-            </a>
-          </div>
-        </div>
-      );
     }
 
     switch (currentView) {
@@ -247,7 +194,6 @@ const App: React.FC = () => {
               </div>
             </div>
 
-            {/* Branding Infinite Ticker */}
             <div className="py-8 border-y border-brand-border dark:border-slate-900 overflow-hidden">
                <InfiniteCarousel items={tickerItems} speed="fast" />
             </div>
@@ -258,7 +204,6 @@ const App: React.FC = () => {
               ))}
             </div>
 
-            {/* Partner Logos Carousel */}
             <div className="bg-brand-light dark:bg-black py-4">
                <InfiniteCarousel items={partnerItems} speed="slow" direction="right" />
             </div>

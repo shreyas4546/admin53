@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { ViewState, User } from '../types';
-import { LayoutDashboard, FolderKanban, Sparkles, BarChart3, Settings, Camera, LogOut, X, CalendarIcon, ChevronLeft } from './Icons';
+import { LayoutDashboard, FolderKanban, Sparkles, BarChart3, Settings, Camera, LogOut, X, CalendarIcon, ChevronLeft, UserIcon } from './Icons';
 
 interface SidebarProps {
   currentView: ViewState;
@@ -92,23 +92,31 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isOpen, onCl
             <span className="text-[7px] font-black uppercase tracking-[0.2em] opacity-40">Sync_99.9%</span>
         </div>
 
-        <div className="flex items-center gap-4 group cursor-pointer">
-            <div className="w-10 h-10 bg-brand-light dark:bg-slate-800 flex items-center justify-center font-black text-xs rounded-lg transition-transform group-hover:scale-110 shadow-sm">
-                {user?.name.split(' ').map(n => n[0]).join('') || '??'}
-            </div>
-            <div className="flex-1 overflow-hidden">
-                <p className="text-xs font-black uppercase tracking-widest truncate">{user?.name || 'Guest'}</p>
-                <div className="mt-1">
-                  <span className={`px-2 py-0.5 border border-brand-border dark:border-slate-800 rounded-full text-[8px] font-black uppercase tracking-[0.2em] ${user?.role === 'ADMIN' ? 'bg-black text-white dark:bg-white dark:text-black' : 'bg-brand-light dark:bg-black text-brand-secondary'}`}>
-                    {user?.role || 'Restricted'}
-                  </span>
+        <div className="flex flex-col gap-4 group cursor-default">
+            <div className="overflow-hidden">
+                <p className="text-xs font-black uppercase tracking-widest truncate mb-3">{user?.name || 'Guest Account'}</p>
+                
+                {/* Placeholder Avatar - Circular below the name */}
+                <div className="relative inline-block mb-3">
+                  <div className="w-14 h-14 bg-brand-light dark:bg-slate-800 border-2 border-brand-border dark:border-slate-700 rounded-full flex items-center justify-center transition-all group-hover:border-black dark:group-hover:border-white overflow-hidden shadow-inner">
+                    <UserIcon className="w-8 h-8 text-brand-secondary opacity-30 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500" />
+                  </div>
+                  <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-white dark:border-black rounded-full animate-pulse"></div>
                 </div>
-                <button 
-                  onClick={onLogout}
-                  className="text-[10px] font-bold text-brand-secondary hover:text-black dark:hover:text-white transition-colors flex items-center gap-1 mt-3"
-                >
-                    Term. Sign Out <LogOut className="w-3 h-3" />
-                </button>
+
+                <div className="flex flex-col gap-2">
+                  <div>
+                    <span className={`px-2 py-0.5 border border-brand-border dark:border-slate-800 rounded-full text-[8px] font-black uppercase tracking-[0.2em] ${user?.role === 'ADMIN' ? 'bg-black text-white dark:bg-white dark:text-black' : 'bg-brand-light dark:bg-black text-brand-secondary'}`}>
+                      {user?.role || 'Restricted'}
+                    </span>
+                  </div>
+                  <button 
+                    onClick={onLogout}
+                    className="text-[10px] font-bold text-brand-secondary hover:text-black dark:hover:text-white transition-colors flex items-center gap-1 mt-2 group/logout"
+                  >
+                      Term. Sign Out <LogOut className="w-3 h-3 group-hover/logout:translate-x-1 transition-transform" />
+                  </button>
+                </div>
             </div>
         </div>
       </div>

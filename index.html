@@ -33,6 +33,10 @@
               'scanline': 'scanline 8s linear infinite',
               'marquee': 'marquee 30s linear infinite',
               'marquee-reverse': 'marqueeReverse 30s linear infinite',
+              'shutter': 'shutter 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
+              'ring': 'ring 2s ease-in-out infinite',
+              'neural-pulse': 'neuralPulse 2s ease-in-out infinite',
+              'twinkle': 'twinkle 2s ease-in-out infinite',
             },
             keyframes: {
               fadeInUp: {
@@ -51,6 +55,25 @@
                 '60%': { transform: 'translate(2px, 2px)', 'text-shadow': '2px 0 #ff00c1, -2px 0 #00fff9' },
                 '80%': { transform: 'translate(2px, -2px)', 'text-shadow': '2px 0 #ff00c1, -2px 0 #00fff9' },
                 '100%': { transform: 'translate(0)', 'text-shadow': 'none' },
+              },
+              shutter: {
+                '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+                '50%': { transform: 'scale(0.7)', opacity: '0.5' },
+              },
+              ring: {
+                '0%, 100%': { transform: 'rotate(0deg)' },
+                '10%': { transform: 'rotate(15deg)' },
+                '20%': { transform: 'rotate(-10deg)' },
+                '30%': { transform: 'rotate(5deg)' },
+                '40%': { transform: 'rotate(-5deg)' },
+              },
+              neuralPulse: {
+                '0%, 100%': { opacity: '0.3', strokeDashoffset: '0' },
+                '50%': { opacity: '1', strokeDashoffset: '10' },
+              },
+              twinkle: {
+                '0%, 100%': { transform: 'scale(1) rotate(0deg)', opacity: '1' },
+                '50%': { transform: 'scale(0.8) rotate(90deg)', opacity: '0.6' },
               },
               scanline: {
                 '0%': { transform: 'translateY(-100%)' },
