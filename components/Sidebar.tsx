@@ -83,8 +83,12 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isOpen, onCl
             </div>
             <div className="flex-1 overflow-hidden">
                 <p className="text-xs font-black uppercase tracking-widest truncate">Alex Smith</p>
-                <p className="text-[9px] font-bold text-brand-secondary uppercase tracking-[0.2em] mt-0.5 opacity-60">Administrator</p>
-                <button className="text-[10px] font-bold text-brand-secondary hover:text-black dark:hover:text-white transition-colors flex items-center gap-1 mt-2">
+                <div className="mt-1">
+                  <span className="px-2 py-0.5 bg-black/5 dark:bg-white/10 border border-brand-border dark:border-slate-800 rounded-full text-[8px] font-black uppercase tracking-[0.2em] text-brand-secondary">
+                    Administrator
+                  </span>
+                </div>
+                <button className="text-[10px] font-bold text-brand-secondary hover:text-black dark:hover:text-white transition-colors flex items-center gap-1 mt-3">
                     Sign Out <LogOut className="w-3 h-3" />
                 </button>
             </div>
