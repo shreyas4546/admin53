@@ -20,8 +20,8 @@ declare global {
   }
 
   interface Window {
-    // Fixed: Added readonly modifier to ensure all declarations of 'aistudio' have identical modifiers.
-    readonly aistudio: AIStudio;
+    // Fixed: Added optional modifier to aistudio to match standard global declarations in this context.
+    aistudio?: AIStudio;
   }
 }
 
@@ -30,7 +30,6 @@ const App: React.FC = () => {
   const [isDark, setIsDark] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  // Tracking API key selection state as per Gemini guidelines for Veo/Pro models
   const [hasApiKey, setHasApiKey] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -40,6 +39,18 @@ const App: React.FC = () => {
       document.documentElement.classList.remove('dark');
     }
   }, [isDark]);
+
+  // Manage body overflow during loading state to prevent background scrolling
+  useEffect(() => {
+    if (isLoading) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isLoading]);
 
   // Initial check for API key selection
   useEffect(() => {
@@ -69,13 +80,11 @@ const App: React.FC = () => {
   const handleOpenKeySelector = async () => {
     if (window.aistudio) {
       await window.aistudio.openSelectKey();
-      // Per guidelines: Assume success after triggering openSelectKey to mitigate race conditions
       setHasApiKey(true);
     }
   };
 
   const renderContent = () => {
-    // Enforce API key selection for AI Studio which uses Pro and Veo models
     if (currentView === ViewState.AI_STUDIO && hasApiKey === false) {
       return (
         <div className="flex flex-col items-center justify-center min-h-[500px] p-12 bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 rounded-[40px] text-center shadow-xl animate-fade-in">
@@ -129,7 +138,6 @@ const App: React.FC = () => {
                     </div>
                  </div>
 
-                 {/* Quick Category Stats */}
                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
                     {[
                         { label: 'Wedding Ops', count: '03', icon: '💍' },
@@ -152,7 +160,6 @@ const App: React.FC = () => {
       default:
         return (
           <div className="space-y-16">
-            {/* Studio Hero */}
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
               <div className="max-w-3xl">
                 <span className="text-[10px] font-black tracking-[0.4em] uppercase text-brand-secondary mb-4 block">Studio Management Console</span>
@@ -171,14 +178,12 @@ const App: React.FC = () => {
               </div>
             </div>
 
-            {/* Performance Metrics */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {metrics.map((metric, index) => (
                 <StatsCard key={index} metric={metric} index={index} />
               ))}
             </div>
             
-            {/* Primary Data Grid */}
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
               <div className="xl:col-span-2">
                 <ChartSection isDark={isDark} />
@@ -212,7 +217,6 @@ const App: React.FC = () => {
               </div>
             </div>
 
-            {/* Shoot Previews / Editing Queue */}
             <section className="space-y-8">
                 <div className="flex justify-between items-center border-b border-brand-border dark:border-slate-800 pb-6">
                     <h3 className="text-sm font-black uppercase tracking-[0.4em]">Post-Production Queue</h3>
@@ -251,7 +255,6 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-brand-light dark:bg-black text-black dark:text-white font-sans transition-colors duration-500 overflow-x-hidden selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black">
-      {/* Mobile Overlay */}
       <div 
         className={`fixed inset-0 bg-black/40 backdrop-blur-md z-30 md:hidden transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
         onClick={() => setIsSidebarOpen(false)}

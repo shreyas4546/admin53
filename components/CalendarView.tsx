@@ -1,10 +1,10 @@
-
 import React, { useState, useMemo } from 'react';
 import { 
   ChevronLeft, ChevronRight, Plus, X, 
   Check, Trash2, Clock, Camera, Filter, Search, Tag
 } from './Icons';
-import { initialProjects } from './ProjectTable';
+// Fixed: Corrected import to use initialProjectsData instead of initialProjects
+import { initialProjectsData } from './ProjectTable';
 
 // --- Types ---
 type EventType = 'deadline' | 'meeting' | 'routine' | 'personal';
@@ -46,7 +46,8 @@ const CalendarView: React.FC = () => {
   };
 
   const [events, setEvents] = useState<CalendarEvent[]>(() => {
-    const projectEvents: CalendarEvent[] = initialProjects.map(p => ({
+    // Fixed: Corrected reference to initialProjectsData
+    const projectEvents: CalendarEvent[] = initialProjectsData.map(p => ({
       id: `proj-${p.id}`,
       title: `${p.name}`,
       date: new Date(p.dueDate),
