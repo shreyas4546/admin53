@@ -1,10 +1,15 @@
+
 import { GoogleGenAI, Type, Modality } from "@google/genai";
 
 export const getAIClient = () => {
   return new GoogleGenAI({ apiKey: process.env.API_KEY });
 };
 
-export const generateStudioContent = async (prompt: string, type: 'blog' | 'caption' | 'email' | 'thinking'): Promise<string> => {
+export const generateStudioContent = async (
+  prompt: string, 
+  type: 'blog' | 'caption' | 'email' | 'thinking',
+  temperature: number = 0.7
+): Promise<string> => {
   const ai = getAIClient();
   
   let systemInstruction = "You are a professional creative director for Smith Studio 2.0. Tone: Sophisticated, minimalist, impactful. Output in Markdown.";
@@ -12,7 +17,7 @@ export const generateStudioContent = async (prompt: string, type: 'blog' | 'capt
   const model = type === 'thinking' ? 'gemini-3-pro-preview' : 'gemini-3-flash-preview';
   const config: any = {
     systemInstruction,
-    temperature: 0.7,
+    temperature,
   };
 
   if (type === 'thinking') {
@@ -29,11 +34,15 @@ export const generateStudioContent = async (prompt: string, type: 'blog' | 'capt
     return response.text || "No content generated.";
   } catch (error) {
     console.error("Gemini API Error:", error);
-    return "Error generating content. Please check your API configuration.";
+    throw error;
   }
 };
 
-export const generateStudioImage = async (prompt: string, size: '1K' | '2K' | '4K' = '1K', aspectRatio: string = '1:1'): Promise<string | null> => {
+export const generateStudioImage = async (
+  prompt: string, 
+  size: '1K' | '2K' | '4K' = '1K', 
+  aspectRatio: string = '1:1'
+): Promise<string | null> => {
   const ai = getAIClient();
   try {
     const response = await ai.models.generateContent({
@@ -59,7 +68,7 @@ export const generateStudioImage = async (prompt: string, size: '1K' | '2K' | '4
     return null;
   } catch (error) {
     console.error("Gemini Image Error:", error);
-    throw error; // Propagate for App/Component to handle potential API key re-selection
+    throw error;
   }
 };
 
@@ -76,20 +85,18 @@ export const generateStudioVideo = async (prompt: string, aspectRatio: '16:9' | 
       }
     });
 
-    // Polling interval increased to 10s per Gemini guidelines
     while (!operation.done) {
       await new Promise(resolve => setTimeout(resolve, 10000));
       operation = await ai.operations.getVideosOperation({operation: operation});
     }
 
     const downloadLink = operation.response?.generatedVideos?.[0]?.video?.uri;
-    // Append API key when fetching from download link
     const response = await fetch(`${downloadLink}&key=${process.env.API_KEY}`);
     const blob = await response.blob();
     return URL.createObjectURL(blob);
   } catch (error) {
     console.error("Veo Video Error:", error);
-    throw error; // Propagate for key management
+    throw error;
   }
 };
 
@@ -109,7 +116,7 @@ export const analyzeAsset = async (base64Data: string, prompt: string, mimeType:
     return response.text || "Analysis complete but no summary provided.";
   } catch (error) {
     console.error("Gemini Analysis Error:", error);
-    return "Failed to analyze asset.";
+    throw error;
   }
 };
 
@@ -137,7 +144,7 @@ export const editStudioImage = async (base64ImageData: string, prompt: string): 
     return null;
   } catch (error) {
     console.error("Gemini Image Edit Error:", error);
-    return null;
+    throw error;
   }
 };
 
@@ -157,7 +164,7 @@ export const searchGrounding = async (query: string): Promise<{ text: string, so
     };
   } catch (error) {
     console.error("Search Grounding Error:", error);
-    return { text: "Search failed.", sources: [] };
+    throw error;
   }
 };
 
@@ -187,11 +194,10 @@ export const mapsGrounding = async (query: string, lat?: number, lng?: number): 
     };
   } catch (error) {
     console.error("Maps Grounding Error:", error);
-    return { text: "Maps query failed.", sources: [] };
+    throw error;
   }
 };
 
-// Fixed generateTTS to use authenticated AI client and follow guidelines
 export const generateTTS = async (text: string, voice: string = 'Kore'): Promise<Uint8Array | null> => {
   const ai = getAIClient();
   try {
@@ -218,7 +224,6 @@ export const generateTTS = async (text: string, voice: string = 'Kore'): Promise
   }
 };
 
-// Utils for audio decoding
 function decode(base64: string) {
   const binaryString = atob(base64);
   const len = binaryString.length;

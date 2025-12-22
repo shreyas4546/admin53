@@ -14,8 +14,24 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   const [error, setError] = useState<string | null>(null);
 
   const mockUsers: Record<string, User> = {
-    'admin@smith.studio': { id: 'U-001', name: 'Alex Smith', email: 'admin@smith.studio', role: 'ADMIN' },
-    'staff@smith.studio': { id: 'U-002', name: 'Jordan Vane', email: 'staff@smith.studio', role: 'OPERATOR' },
+    'admin@smith.studio': { 
+      id: 'U-001', 
+      name: 'Alex Smith', 
+      email: 'admin@smith.studio', 
+      role: 'ADMIN',
+      bio: 'Lead Creative Director. Obsessed with minimalist architecture and high-contrast visuals.',
+      location: 'New Delhi, India',
+      phone: '+91 99999 53535'
+    },
+    'staff@smith.studio': { 
+      id: 'U-002', 
+      name: 'Jordan Vane', 
+      email: 'staff@smith.studio', 
+      role: 'OPERATOR',
+      bio: 'Operational strategist focusing on rapid post-production pipelines.',
+      location: 'Mumbai, India',
+      phone: '+91 98888 12121'
+    },
   };
 
   const handleSubmit = (e: React.FormEvent) => {

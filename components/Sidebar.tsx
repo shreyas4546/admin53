@@ -19,7 +19,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isOpen, onCl
     { id: ViewState.CALENDAR, label: 'Schedule', icon: CalendarIcon, roles: ['ADMIN', 'OPERATOR'] },
     { id: ViewState.AI_STUDIO, label: 'AI Studio', icon: Sparkles, roles: ['ADMIN', 'OPERATOR'] },
     { id: ViewState.ANALYTICS, label: 'Analytics', icon: BarChart3, roles: ['ADMIN'] },
-    { id: ViewState.SETTINGS, label: 'Settings', icon: Settings, roles: ['ADMIN'] },
+    { id: ViewState.SETTINGS, label: 'Settings', icon: Settings, roles: ['ADMIN', 'OPERATOR'] },
   ];
 
   const filteredItems = menuItems.filter(item => 
@@ -92,14 +92,18 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isOpen, onCl
             <span className="text-[7px] font-black uppercase tracking-[0.2em] opacity-40">Sync_99.9%</span>
         </div>
 
-        <div className="flex flex-col gap-4 group cursor-default">
+        <div className="flex flex-col gap-4 group cursor-pointer" onClick={() => handleNavigation(ViewState.SETTINGS)}>
             <div className="overflow-hidden">
                 <p className="text-xs font-black uppercase tracking-widest truncate mb-3">{user?.name || 'Guest Account'}</p>
                 
-                {/* Placeholder Avatar - Circular below the name */}
+                {/* Avatar Display */}
                 <div className="relative inline-block mb-3">
                   <div className="w-14 h-14 bg-brand-light dark:bg-slate-800 border-2 border-brand-border dark:border-slate-700 rounded-full flex items-center justify-center transition-all group-hover:border-black dark:group-hover:border-white overflow-hidden shadow-inner">
-                    <UserIcon className="w-8 h-8 text-brand-secondary opacity-30 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500" />
+                    {user?.avatar ? (
+                      <img src={user.avatar} className="w-full h-full object-cover" alt="Profile" />
+                    ) : (
+                      <UserIcon className="w-8 h-8 text-brand-secondary opacity-30 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500" />
+                    )}
                   </div>
                   <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-white dark:border-black rounded-full animate-pulse"></div>
                 </div>
@@ -111,7 +115,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isOpen, onCl
                     </span>
                   </div>
                   <button 
-                    onClick={onLogout}
+                    onClick={(e) => { e.stopPropagation(); onLogout(); }}
                     className="text-[10px] font-bold text-brand-secondary hover:text-black dark:hover:text-white transition-colors flex items-center gap-1 mt-2 group/logout"
                   >
                       Term. Sign Out <LogOut className="w-3 h-3 group-hover/logout:translate-x-1 transition-transform" />

@@ -16,6 +16,9 @@ export interface User {
   email: string;
   role: UserRole;
   avatar?: string;
+  bio?: string;
+  phone?: string;
+  location?: string;
 }
 
 export interface Project {

@@ -17,7 +17,7 @@ const Footer: React.FC = () => {
     "GLOBAL CREATIVE NETWORK",
     "EST. 2026"
   ].map((text, i) => (
-    <span key={i} className="text-[9px] font-black uppercase tracking-[0.4em] text-brand-secondary/20 dark:text-white/5 mx-8 whitespace-nowrap">
+    <span key={i} className="text-[9px] font-black uppercase tracking-[0.4em] text-brand-secondary/20 dark:text-black/5 mx-8 whitespace-nowrap">
       {text}
     </span>
   ));

@@ -22,6 +22,7 @@ const AIContentGenerator: React.FC = () => {
   const [textType, setTextType] = useState<'blog' | 'caption' | 'email' | 'thinking'>('caption');
   const [imageSize, setImageSize] = useState<'1K' | '2K' | '4K'>('1K');
   const [aspectRatio, setAspectRatio] = useState<string>('1:1');
+  const [temperature, setTemperature] = useState<number>(0.7);
   
   const [resultText, setResultText] = useState('');
   const [resultImage, setResultImage] = useState<string | null>(null);
@@ -86,7 +87,6 @@ const AIContentGenerator: React.FC = () => {
       await window.aistudio.openSelectKey();
       setError(null);
       setShowKeyConfig(false);
-      // Guidelines: Proceed assuming selection was successful
     }
   };
 
@@ -129,7 +129,7 @@ const AIContentGenerator: React.FC = () => {
     
     try {
       if (mode === 'text') {
-        const content = await generateStudioContent(prompt, textType);
+        const content = await generateStudioContent(prompt, textType, temperature);
         setResultText(content);
       } else if (mode === 'image') {
         if (sourceAsset) {
@@ -150,7 +150,7 @@ const AIContentGenerator: React.FC = () => {
           setResultText(analysis);
         } else {
           setLoadingMsg('Pro generating intelligence response...');
-          const response = await generateStudioContent(prompt, 'thinking');
+          const response = await generateStudioContent(prompt, 'thinking', temperature);
           setResultText(response);
         }
       }
@@ -159,7 +159,7 @@ const AIContentGenerator: React.FC = () => {
       const errorStr = typeof err === 'string' ? err : JSON.stringify(err);
       
       if (errorStr.includes("Requested entity was not found") || errorStr.includes("NOT_FOUND") || (err.status === 404)) {
-        setError("ENGINE ACCESS ERROR: This premium model requires a Paid API Key from a billing-enabled project.");
+        setError("ENGINE ACCESS ERROR: This premium model requires a Paid API Key.");
         setShowKeyConfig(true);
       } else {
         setError("SYNC ERROR. REFRESH SESSION.");
@@ -205,14 +205,25 @@ const AIContentGenerator: React.FC = () => {
         </div>
 
         <div className="mb-6 space-y-4">
-          <div className="flex flex-wrap gap-2 pb-4 border-b border-brand-border/50 dark:border-slate-800/50">
-             <button onClick={() => applyFormatting('**', '**')} className="px-3 py-1.5 bg-brand-light dark:bg-black text-[9px] font-black uppercase tracking-widest border border-brand-border dark:border-slate-800 hover:border-black dark:hover:border-white transition-all rounded-lg">Bold</button>
-             <button onClick={() => applyFormatting('*', '*')} className="px-3 py-1.5 bg-brand-light dark:bg-black text-[9px] font-black uppercase tracking-widest border border-brand-border dark:border-slate-800 hover:border-black dark:hover:border-white transition-all rounded-lg italic">Italic</button>
-             <button onClick={() => applyFormatting('\n- ')} className="px-3 py-1.5 bg-brand-light dark:bg-black text-[9px] font-black uppercase tracking-widest border border-brand-border dark:border-slate-800 hover:border-black dark:hover:border-white transition-all rounded-lg">List</button>
-             <button onClick={() => applyFormatting('`', '`')} className="px-3 py-1.5 bg-brand-light dark:bg-black text-[9px] font-black uppercase tracking-widest border border-brand-border dark:border-slate-800 hover:border-black dark:hover:border-white transition-all rounded-lg">Code</button>
+          <div className="flex flex-wrap items-center gap-6 pb-4 border-b border-brand-border/50 dark:border-slate-800/50">
+             <div className="flex gap-2">
+               <button onClick={() => applyFormatting('**', '**')} className="px-3 py-1.5 bg-brand-light dark:bg-black text-[9px] font-black uppercase tracking-widest border border-brand-border dark:border-slate-800 hover:border-black dark:hover:border-white transition-all rounded-lg">Bold</button>
+               <button onClick={() => applyFormatting('*', '*')} className="px-3 py-1.5 bg-brand-light dark:bg-black text-[9px] font-black uppercase tracking-widest border border-brand-border dark:border-slate-800 hover:border-black dark:hover:border-white transition-all rounded-lg italic">Italic</button>
+             </div>
+             
+             <div className="flex-1 min-w-[150px] flex items-center gap-3">
+               <span className="text-[8px] font-black uppercase tracking-widest text-brand-secondary whitespace-nowrap">Creativity Index</span>
+               <input 
+                 type="range" min="0" max="1" step="0.1" 
+                 value={temperature} 
+                 onChange={(e) => setTemperature(parseFloat(e.target.value))}
+                 className="flex-1 accent-black dark:accent-white h-1 cursor-pointer"
+               />
+               <span className="text-[9px] font-black text-black dark:text-white w-6">{temperature.toFixed(1)}</span>
+             </div>
           </div>
 
-          {mode === 'text' && (
+          {(mode === 'text' || mode === 'intelligence') && (
             <div className="flex flex-wrap gap-2">
               {(['caption', 'blog', 'email', 'thinking'] as const).map((t) => (
                   <button
@@ -253,17 +264,6 @@ const AIContentGenerator: React.FC = () => {
               )}
             </div>
           )}
-
-          {mode === 'grounding' && (
-            <div className="flex gap-4">
-               <button onClick={() => handleGrounding('search')} className="flex items-center gap-2 px-5 py-2.5 border-2 border-black dark:border-white rounded-full text-[9px] font-black uppercase tracking-widest hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">
-                 <Search className="w-4 h-4" /> Search
-               </button>
-               <button onClick={() => handleGrounding('maps')} className="flex items-center gap-2 px-5 py-2.5 border-2 border-brand-secondary rounded-full text-[9px] font-black uppercase tracking-widest hover:bg-brand-secondary hover:text-white transition-all">
-                 <MapPin className="w-4 h-4" /> Maps
-               </button>
-            </div>
-          )}
         </div>
 
         <div className="flex-1 flex flex-col gap-6">
@@ -280,15 +280,6 @@ const AIContentGenerator: React.FC = () => {
               }
               className="w-full h-full bg-transparent border-none p-0 text-xl md:text-2xl text-black dark:text-white focus:outline-none focus:ring-0 placeholder:text-brand-border dark:placeholder:text-slate-800 placeholder:font-black resize-none font-bold"
             />
-            
-            {sourceAsset && (
-              <div className="relative w-32 h-32 rounded-[24px] overflow-hidden border-2 border-brand-border group animate-fade-in shadow-lg shrink-0">
-                <img src={sourceAsset} className="w-full h-full object-cover" alt="Source" />
-                <button onClick={() => setSourceAsset(null)} className="absolute inset-0 bg-black/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Trash2 className="w-5 h-5 text-white" />
-                </button>
-              </div>
-            )}
         </div>
 
         <div className="mt-8">
@@ -329,36 +320,9 @@ const AIContentGenerator: React.FC = () => {
                     <div className="w-16 h-16 border-[4px] border-brand-border dark:border-slate-800 border-t-black dark:border-t-white rounded-full animate-spin" />
                     <p className="mt-8 text-[10px] font-black uppercase tracking-[0.5em] text-brand-secondary animate-pulse">{loadingMsg}</p>
                 </div>
-            ) : mode === 'image' && resultImage ? (
-                <div className="flex-1 flex flex-col items-center justify-center animate-fade-in">
-                    <img src={resultImage} alt="Result" className="max-h-[500px] w-auto rounded-[32px] shadow-2xl border-2 border-white dark:border-black" />
-                    <button 
-                      onClick={() => { const link = document.createElement('a'); link.href = resultImage || ''; link.download = `smith-${Date.now()}.png`; link.click(); }}
-                      className="mt-10 px-8 py-3 bg-black dark:bg-white text-white dark:text-black rounded-full text-[9px] font-black uppercase tracking-widest hover:scale-105 transition-all shadow-lg"
-                    >
-                      Export Mastering
-                    </button>
-                </div>
-            ) : mode === 'video' && resultVideo ? (
-                <div className="flex-1 flex flex-col items-center justify-center animate-fade-in">
-                    <video src={resultVideo} controls autoPlay className="w-full rounded-[32px] shadow-2xl bg-black" />
-                </div>
             ) : resultText ? (
                 <div className="prose prose-invert max-w-none animate-fade-in">
                     <div className="text-black dark:text-slate-300 font-bold leading-relaxed text-lg whitespace-pre-wrap">{resultText}</div>
-                    {resultSources.length > 0 && (
-                      <div className="mt-10 pt-8 border-t border-brand-border dark:border-slate-800">
-                        <p className="text-[9px] font-black uppercase tracking-[0.3em] text-brand-secondary mb-4">Sources</p>
-                        <div className="grid grid-cols-1 gap-3">
-                          {resultSources.map((s, i) => (
-                            <a key={i} href={s.web?.uri || s.maps?.uri} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-4 bg-white dark:bg-black rounded-2xl border border-brand-border dark:border-slate-800 hover:border-black dark:hover:border-white transition-all group/source text-[9px] font-bold uppercase tracking-widest">
-                              {s.web?.title || s.maps?.title || 'External Intelligence'}
-                              <Check className="w-3 h-3" />
-                            </a>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                 </div>
             ) : (
                 <div className="flex-1 flex flex-col items-center justify-center opacity-10">
