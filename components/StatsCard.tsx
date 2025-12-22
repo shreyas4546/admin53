@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { StatMetric } from '../types';
 import { ArrowUpRight } from './Icons';
@@ -9,7 +10,7 @@ interface StatsCardProps {
 
 const StatsCard: React.FC<StatsCardProps> = ({ metric, index }) => {
   return (
-    <div className="relative overflow-hidden bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 p-10 transition-all duration-500 hover:border-black dark:hover:border-white group rounded-[40px] shadow-sm">
+    <div className="relative overflow-hidden bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 p-10 transition-all duration-500 hover:border-black dark:hover:border-white hover:scale-[1.02] hover:shadow-2xl hover:shadow-black/5 dark:hover:shadow-white/5 group rounded-[40px] shadow-sm cursor-default">
       <div className="flex flex-col h-full justify-between">
         <div>
           <span className="text-brand-secondary text-[9px] font-black uppercase tracking-[0.4em] block mb-4">{metric.label}</span>

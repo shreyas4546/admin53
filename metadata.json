@@ -1,5 +1,8 @@
 {
   "name": "Smith Studio 2.0 Admin",
   "description": "A professional, dark-themed admin dashboard for Smith Studio 2.0 featuring analytics, project management, and AI-powered content generation.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
 }

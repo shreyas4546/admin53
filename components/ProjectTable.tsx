@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Project } from '../types';
-import { Search, Edit, Trash2 } from './Icons';
+import { Search, Edit, Trash2, X } from './Icons';
 
 export const initialProjects: Project[] = [
   { id: 'PRJ-101', name: 'Wedding Photography', client: 'Sharma Residency', status: 'In Progress', dueDate: 'Dec 15, 2024', budget: 150000, category: 'Wedding' },
@@ -40,15 +40,25 @@ const ProjectTable: React.FC = () => {
               <h3 className="text-sm font-black uppercase tracking-[0.3em]">Operational Pipeline</h3>
               <p className="text-[10px] text-brand-secondary font-bold uppercase tracking-widest mt-1">Smith Studio Service Matrix</p>
             </div>
-            <div className="relative w-full sm:w-auto">
-                <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-secondary" />
-                <input 
-                    type="text" 
-                    placeholder="FILTER BY SERVICE OR CLIENT..." 
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="bg-transparent border-none pl-7 pr-4 py-1 text-xs font-black outline-none w-full placeholder:text-brand-border dark:placeholder:text-slate-700"
-                />
+            <div className="relative w-full sm:w-auto flex items-center gap-4">
+                <div className="relative flex-1">
+                  <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-secondary" />
+                  <input 
+                      type="text" 
+                      placeholder="FILTER BY SERVICE OR CLIENT..." 
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      className="bg-transparent border-none pl-7 pr-4 py-1 text-xs font-black outline-none w-full placeholder:text-brand-border dark:placeholder:text-slate-700"
+                  />
+                </div>
+                {search && (
+                  <button 
+                    onClick={() => setSearch('')}
+                    className="p-2 hover:bg-brand-light dark:hover:bg-slate-800 rounded-full transition-all"
+                  >
+                    <X className="w-3 h-3 text-brand-secondary" />
+                  </button>
+                )}
             </div>
         </div>
         <div className="overflow-x-auto">
@@ -91,8 +101,21 @@ const ProjectTable: React.FC = () => {
                         </tr>
                     )) : (
                       <tr>
-                        <td colSpan={6} className="px-10 py-20 text-center text-[10px] font-black uppercase tracking-[0.4em] text-brand-secondary opacity-40">
-                          Empty Production Queue
+                        <td colSpan={6} className="px-10 py-32 text-center">
+                          <div className="flex flex-col items-center justify-center">
+                            <div className="w-12 h-12 bg-brand-light dark:bg-slate-800 rounded-full flex items-center justify-center mb-6">
+                              <Search className="w-6 h-6 text-brand-secondary opacity-40" />
+                            </div>
+                            <p className="text-[12px] font-black uppercase tracking-[0.4em] text-brand-secondary mb-4">
+                              No projects found matching your criteria
+                            </p>
+                            <button 
+                              onClick={() => setSearch('')}
+                              className="text-[10px] font-black uppercase tracking-[0.2em] px-6 py-2 border-2 border-black dark:border-white rounded-full hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all"
+                            >
+                              Reset Operational View
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     )}

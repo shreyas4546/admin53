@@ -8,6 +8,7 @@ import ProjectTable from './components/ProjectTable';
 import AIContentGenerator from './components/AIContentGenerator';
 import CalendarView from './components/CalendarView';
 import SettingsView from './components/SettingsView';
+import Footer from './components/Footer';
 import { ViewState, StatMetric } from './types';
 import { Camera, Sparkles, FolderKanban, Clock } from './components/Icons';
 
@@ -15,7 +16,7 @@ const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewState>(ViewState.DASHBOARD);
   const [isDark, setIsDark] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   useEffect(() => {
     if (isDark) {
@@ -33,6 +34,7 @@ const App: React.FC = () => {
   }, []);
 
   const toggleTheme = () => setIsDark(!isDark);
+  const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
   const metrics: StatMetric[] = [
     { label: 'Booking Revenue', value: '₹14.5L', change: '+22.5%', trend: 'up' },
@@ -197,12 +199,11 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-brand-light dark:bg-black text-black dark:text-white font-sans transition-colors duration-500 overflow-x-hidden selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black">
-      {isSidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/40 backdrop-blur-md z-30 md:hidden"
-          onClick={() => setIsSidebarOpen(false)}
-        />
-      )}
+      {/* Mobile Overlay */}
+      <div 
+        className={`fixed inset-0 bg-black/40 backdrop-blur-md z-30 md:hidden transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+        onClick={() => setIsSidebarOpen(false)}
+      />
 
       <Sidebar 
         currentView={currentView} 
@@ -211,9 +212,9 @@ const App: React.FC = () => {
         onClose={() => setIsSidebarOpen(false)}
       />
       
-      <div className="md:ml-64 relative z-10 flex flex-col min-h-screen">
+      <div className={`relative z-10 flex flex-col min-h-screen transition-all duration-300 ${isSidebarOpen ? 'md:ml-64' : 'ml-0'}`}>
         <Header 
-          toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} 
+          toggleSidebar={toggleSidebar} 
           isDark={isDark}
           toggleTheme={toggleTheme}
         />
@@ -224,13 +225,7 @@ const App: React.FC = () => {
             </div>
         </main>
 
-        <footer className="p-10 border-t border-brand-border dark:border-slate-900 text-[10px] font-black uppercase tracking-[0.5em] text-brand-secondary flex justify-between items-center px-16">
-            <span>Smith Studio Admin © 2025</span>
-            <div className="flex gap-8">
-                <span className="cursor-pointer hover:text-black dark:hover:text-white transition-colors">System Health: 100%</span>
-                <span className="cursor-pointer hover:text-black dark:hover:text-white transition-colors">Terms of Service</span>
-            </div>
-        </footer>
+        <Footer />
       </div>
     </div>
   );

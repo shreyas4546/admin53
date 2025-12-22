@@ -1,6 +1,7 @@
+
 import React from 'react';
 import { ViewState } from '../types';
-import { LayoutDashboard, FolderKanban, Sparkles, BarChart3, Settings, Camera, LogOut, X, CalendarIcon } from './Icons';
+import { LayoutDashboard, FolderKanban, Sparkles, BarChart3, Settings, Camera, LogOut, X, CalendarIcon, ChevronLeft } from './Icons';
 
 interface SidebarProps {
   currentView: ViewState;
@@ -30,8 +31,8 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isOpen, onCl
     <aside 
       className={`
         w-64 h-screen bg-white dark:bg-black border-r border-brand-border dark:border-slate-800 
-        flex flex-col fixed left-0 top-0 z-40 transition-all duration-300
-        ${isOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0
+        flex flex-col fixed left-0 top-0 z-40 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
+        ${isOpen ? 'translate-x-0' : '-translate-x-full'}
       `}
     >
       <div className="p-8 flex items-center justify-between">
@@ -41,21 +42,30 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isOpen, onCl
           </div>
           <h1 className="text-xl nike-title tracking-tighter">Smith</h1>
         </div>
-        <button onClick={onClose} className="md:hidden text-black p-2 hover:bg-slate-100 rounded-full">
-          <X className="w-6 h-6" />
+        <button 
+          onClick={onClose} 
+          className="text-black dark:text-white p-2 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-full transition-all"
+          title="Close Menu"
+        >
+          <ChevronLeft className="w-5 h-5" />
         </button>
       </div>
 
       <nav className="flex-1 px-4 space-y-1 mt-8 overflow-y-auto custom-scrollbar">
-        {menuItems.map((item) => {
+        {menuItems.map((item, index) => {
           const isActive = currentView === item.id;
           return (
             <button
               key={item.id}
               onClick={() => handleNavigation(item.id)}
-              className={`w-full flex items-center gap-4 px-5 py-4 text-sm transition-all duration-200 group relative
+              style={{ 
+                transitionDelay: isOpen ? `${index * 50}ms` : '0ms',
+                opacity: isOpen ? 1 : 0,
+                transform: isOpen ? 'translateX(0)' : 'translateX(-20px)'
+              }}
+              className={`w-full flex items-center gap-4 px-5 py-4 text-sm transition-all duration-500 group relative
                 ${isActive 
-                  ? 'text-white bg-black dark:bg-white dark:text-black font-black' 
+                  ? 'text-white bg-black dark:bg-white dark:text-black font-black shadow-lg' 
                   : 'text-brand-secondary hover:text-black dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900'
                 }`}
             >
@@ -66,14 +76,15 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isOpen, onCl
         })}
       </nav>
 
-      <div className="p-8">
+      <div className="p-8 border-t border-brand-border/30 dark:border-slate-900">
         <div className="flex items-center gap-4 group cursor-pointer">
-            <div className="w-10 h-10 bg-brand-light dark:bg-slate-800 flex items-center justify-center font-black text-xs">
+            <div className="w-10 h-10 bg-brand-light dark:bg-slate-800 flex items-center justify-center font-black text-xs rounded-lg transition-transform group-hover:scale-110">
                 AS
             </div>
             <div className="flex-1 overflow-hidden">
                 <p className="text-xs font-black uppercase tracking-widest truncate">Alex Smith</p>
-                <button className="text-[10px] font-bold text-brand-secondary hover:text-black transition-colors flex items-center gap-1 mt-0.5">
+                <p className="text-[9px] font-bold text-brand-secondary uppercase tracking-[0.2em] mt-0.5 opacity-60">Administrator</p>
+                <button className="text-[10px] font-bold text-brand-secondary hover:text-black dark:hover:text-white transition-colors flex items-center gap-1 mt-2">
                     Sign Out <LogOut className="w-3 h-3" />
                 </button>
             </div>
